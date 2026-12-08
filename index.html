@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LED CCT Mixer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>LED CCT Mixer</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#aab6c7;--ink:#f4f7fb;--accent:#80b8ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101827,#172338);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100%,560px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffb45c,#fff0d0 48%,#b9d9ff);box-shadow:0 5px 24px #0005}
+h1{font-size:23px;margin:0;letter-spacing:-.5px}
+.sub{font-size:13px;color:var(--muted);margin-top:3px}
+.panel{background:#1b2738;border:1px solid #ffffff14;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #0002}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--muted)}
+.result{font-size:clamp(42px,12vw,62px);font-weight:750;letter-spacing:-2px;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.result small{font-size:20px;letter-spacing:0;color:var(--muted);font-weight:600}
+.gradient{height:12px;border-radius:20px;background:linear-gradient(90deg,#ff9a43,#fff0d5,#d8e9ff);margin:8px 0 4px}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.field{margin:18px 0 22px}
+.labelrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.labelrow strong{font-size:18px;font-variant-numeric:tabular-nums}
+.labelrow span{color:var(--muted);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
+input[type=number]{width:112px;background:#101827;border:1px solid #ffffff25;border-radius:10px;color:var(--ink);padding:9px;font:inherit;text-align:right}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{border:1px solid #ffffff25;background:#26364c;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:13px;font-weight:650}
+button.active{background:#dcecff;color:#132033;border-color:#dcecff}
+button:focus-visible,input:focus-visible{outline:3px solid #80b8ff;outline-offset:3px}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.readout{background:#101827;border-radius:14px;padding:13px}
+.readout span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.readout strong{font-size:19px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;line-height:1.55;color:var(--muted);margin:16px 2px 0}
+.reset{width:100%;margin-top:15px;padding:12px}
+footer{text-align:center;color:#8190a5;font-size:11px;padding:8px 0 18px}
+@media (max-width:380px){.panel{padding:16px}.labelrow{align-items:flex-start;flex-direction:column}input[type=number]{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo" aria-hidden="true"></div><div><h1>LED CCT Mixer</h1><div class="sub">Tungsten + daylight colour temperature calculator</div></div></header>
+<section class="panel" aria-live="polite">
+<div class="eyebrow">APPROXIMATE COMBINED COLOUR TEMPERATURE</div>
+<div class="result"><span id="result">4,072</span> <small>K</small></div>
+<div class="gradient"></div><div class="ends"><span>Warm</span><span>Cool</span></div>
+</section>
+<section class="panel">
+<div class="field">
+<div class="labelrow"><span>Tungsten strip temperature</span><strong><input id="tungsten" type="number" min="2000" max="4500" step="50" value="3200" aria-label="Tungsten Kelvin"> K</strong></div>
+<input id="tungstenRange" type="range" min="2000" max="4500" step="50" value="3200" aria-label="Tungsten temperature slider">
+</div>
+<div class="field">
+<div class="labelrow"><span>Daylight strip temperature</span><strong><input id="daylight" type="number" min="4000" max="10000" step="100" value="5600" aria-label="Daylight Kelvin"> K</strong></div>
+<input id="daylightRange" type="range" min="4000" max="10000" step="100" value="5600" aria-label="Daylight temperature slider">
+</div>
+</section>
+<section class="panel">
+<div class="eyebrow">RELATIVE LIGHT OUTPUT MIX</div>
+<div class="field">
+<div class="labelrow"><span>Tungsten contribution</span><strong id="tungstenPct">50%</strong></div>
+<input id="mix" type="range" min="0" max="100" step="1" value="50" aria-label="Tungsten percentage">
+<div class="labelrow" style="margin:4px 0 0"><span>Daylight contribution</span><strong id="daylightPct">50%</strong></div>
+<div class="presets" aria-label="Daylight presets">
+<button data-day="0">0% daylight</button><button data-day="25">25%</button><button data-day="50" class="active">50%</button><button data-day="75">75%</button><button data-day="100">100%</button>
+</div>
+</div>
+<div class="readouts">
+<div class="readout"><span>Combined mired value</span><strong id="mired">245.5</strong></div>
+<div class="readout"><span>Daylight / tungsten</span><strong id="ratio">50 / 50</strong></div>
+</div>
+<button class="reset" id="reset">↺ Reset calculator</button>
+<p class="note">This is an estimate using a mired-weighted blend. The percentages should represent each strip’s relative light output (lux or another comparable photometric measure), not necessarily the dimmer settings or electrical power. Real LED mixtures can differ because of spectral output and green/magenta tint (Duv). Use a colour meter or spectrometer for critical matching.</p>
+</section>
+<footer>LED CCT Mixer · Works in your browser</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const t=$('tungsten'), d=$('daylight'), tr=$('tungstenRange'), dr=$('daylightRange'), mix=$('mix');
+function clamp(v,min,max){return Math.min(max,Math.max(min,v))}
+function update(){
+  const tk=clamp(Number(t.value)||3200,2000,4500), dk=clamp(Number(d.value)||5600,4000,10000);
+  const tp=100-Number(mix.value), dp=Number(mix.value);
+  t.value=tr.value=tk; d.value=dr.value=dk;
+  const m=(1000000/tk)*(tp/100)+(1000000/dk)*(dp/100);
+  const kelvin=Math.round(1000000/m);
+  $('result').textContent=kelvin.toLocaleString('en-GB');
+  $('mired').textContent=m.toFixed(1);
+  $('tungstenPct').textContent=tp+'%'; $('daylightPct').textContent=dp+'%';
+  $('ratio').textContent=dp+' / '+tp;
+  document.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('active',Number(b.dataset.day)===dp));
+}
+[t,tr].forEach(el=>el.addEventListener('input',()=>{if(el===t)tr.value=t.value;else t.value=tr.value;update()}));
+[d,dr].forEach(el=>el.addEventListener('input',()=>{if(el===d)dr.value=d.value;else d.value=dr.value;update()}));
+mix.addEventListener('input',update);
+document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{mix.value=100-Number(b.dataset.day);update()}));
+$('reset').addEventListener('click',()=>{t.value=tr.value=3200;d.value=dr.value=5600;mix.value=50;update()});
+update();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
